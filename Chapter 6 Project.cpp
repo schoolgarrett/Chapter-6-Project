@@ -1,94 +1,77 @@
 #include <iostream>
-#include <iomanip>
 #include <string>
+#include <iomanip>
 
 using namespace std;
 
-// Functions
-void getLengthWidth(double& length, double& width);
-double calcPerimeter(double length, double width);
-double calcArea(double length, double width);
-void displayProperties(double perimeter, double area);
+// Function Prototypes
+void getRegInfo(string& regionName, int& accidents);
+bool isLower(int value1, int value2);
+void showLowest(string regionName, int accidents);
 
 int main() {
-    double length, width, perimeter, area;
-    char choice;
+    const int NUM_REGIONS = 5; // As per project requirements
+    string safestRegion = "";
+    int lowestAccidents = -1; // Initialized to -1 to flag the first entry
 
-    cout << "Rectangle Properties Calculator" << endl;
-    cout << "-------------------------------" << endl;
+    cout << "City Accident Report - Safest Driving Area" << endl;
+    cout << "------------------------------------------" << endl;
 
-    do {
-        // 1. Get and validate input
-        getLengthWidth(length, width);
+    for (int i = 0; i < NUM_REGIONS; i++) {
+        string currentRegion;
+        int currentAccidents;
 
-        // 2. Perform calculations
-        perimeter = calcPerimeter(length, width);
-        area = calcArea(length, width);
+        // 1. Get and validate data for each region
+        getRegInfo(currentRegion, currentAccidents);
 
-        // 3. Display results
-        displayProperties(perimeter, area);
+        // 2. Determine if this is the safest region so far
+        // If it's the first region or fewer accidents than the current lowest
+        if (lowestAccidents == -1 || isLower(currentAccidents, lowestAccidents)) {
+            lowestAccidents = currentAccidents;
+            safestRegion = currentRegion;
+        }
+    }
 
-        // 4. Ask to repeat
-        cout << "\nDo you want to process another rectangle? (y/n): ";
-        cin >> choice;
-        cout << endl;
-
-    } while (choice == 'y' || choice == 'Y');
-
-    cout << "Program Completed." << endl;
+    // 3. Display the final results
+    showLowest(safestRegion, lowestAccidents);
 
     return 0;
 }
 
 /**
- * Purpose: Prompts the user for dimensions and validates they are > 0.
+ * Purpose: Prompts the user for a region name and the number of accidents.
  * Preconditions: None.
- * Postconditions: length > 0, width > 0; values returned via reference.
+ * Postconditions: accidents >= 0. Validated values returned via reference.
  */
-void getLengthWidth(double& length, double& width) {
-    // Validate Length
-    cout << "Enter the length of the rectangle: ";
-    while (!(cin >> length) || length <= 0) {
-        cout << "Error: Length must be a number greater than 0. Try again: ";
-        cin.clear();
-        cin.ignore(1000, '\n');
-    }
+void getRegInfo(string& regionName, int& accidents) {
+    cout << "\nEnter the name of the region: ";
+    cin >> regionName;
 
-    // Validate Width
-    cout << "Enter the width of the rectangle: ";
-    while (!(cin >> width) || width <= 0) {
-        cout << "Error: Width must be a number greater than 0. Try again: ";
+    cout << "Enter the number of accidents for " << regionName << ": ";
+    while (!(cin >> accidents) || accidents < 0) {
+        cout << "Error: Accident count cannot be negative. Try again: ";
         cin.clear();
         cin.ignore(1000, '\n');
     }
 }
 
 /**
- * Purpose: Calculates the perimeter.
- * Preconditions: length and width are validated > 0.
- * Postconditions: Returns (2 * length) + (2 * width).
+ * Purpose: Determines if value1 is less than or equal to value2.
+ * Preconditions: Both values represent validated accident counts.
+ * Postconditions: Returns true if value1 <= value2, false otherwise.
  */
-double calcPerimeter(double length, double width) {
-    return 2 * (length + width);
+bool isLower(int value1, int value2) {
+    return value1 <= value2;
 }
 
 /**
- * Purpose: Calculates the area.
- * Preconditions: length and width are validated > 0.
- * Postconditions: Returns length * width.
+ * Purpose: Displays the name of the safest region and its accident count.
+ * Preconditions: regionName corresponds to the region with the lowest count.
+ * Postconditions: Results are written to the console.
  */
-double calcArea(double length, double width) {
-    return length * width;
-}
-
-/**
- * Purpose: Displays calculated properties to the console.
- * Preconditions: Valid perimeter and area provided.
- * Postconditions: Results printed with 2 decimal places.
- */
-void displayProperties(double perimeter, double area) {
-    cout << fixed << setprecision(2);
-    cout << "\n--- Rectangle Results ---" << endl;
-    cout << "Perimeter: " << perimeter << endl;
-    cout << "Area:      " << area << endl;
+void showLowest(string regionName, int accidents) {
+    cout << "\n------------------------------------------" << endl;
+    cout << "The safest region is: " << regionName << endl;
+    cout << "Number of accidents:  " << accidents << endl;
+    cout << "------------------------------------------" << endl;
 }
