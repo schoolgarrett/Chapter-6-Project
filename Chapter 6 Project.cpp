@@ -1,99 +1,110 @@
 #include <iostream>
 #include <iomanip>
 #include <string>
+#include <cmath> 
 
 using namespace std;
 
-// Function Prototypes
-double getScore(int judgeNum);
-bool isLower(double value1, double value2);
-bool isHigher(double value1, double value2);
-double calcAverage(double total, double minScore, double maxScore);
+// Global Constants
+const double SQ_FT_PER_GALLON = 110.0;
+const double HOURS_PER_UNIT = 8.0;
+const double LABOR_RATE = 25.0;
+
+// Functions
+int getNumRooms();
+double getPricePerGallon();
+double getSqFt(int roomNum);
+void displayEstimate(int totalGallons, double totalHours, double paintCost, double laborCost);
 
 int main() {
-    const int TOTAL_JUDGES = 5;
-    double totalScore = 0.0;
-    double highest = -1.0;  // Initialize to lowest possible
-    double lowest = 11.0;   // Initialize to highest possible
+    int numRooms = getNumRooms();
+    double pricePerGallon = getPricePerGallon();
 
-    cout << "Star Search Talent Competition" << endl;
-    cout << "-------------------------------" << endl;
+    double totalSqFt = 0;
 
-    for (int i = 1; i <= TOTAL_JUDGES; i++) {
-        double currentScore = getScore(i);
-
-        // Accumulate total
-        totalScore += currentScore;
-
-        // Determine if current is the new highest or lowest
-        if (i == 1) {
-            highest = currentScore;
-            lowest = currentScore;
-        }
-        else {
-            if (isHigher(currentScore, highest)) {
-                highest = currentScore;
-            }
-            if (isLower(currentScore, lowest)) {
-                lowest = currentScore;
-            }
-        }
+    // Accumulate square footage from each room
+    for (int i = 1; i <= numRooms; i++) {
+        totalSqFt += getSqFt(i);
     }
 
-    // Calculate final score
-    double finalScore = calcAverage(totalScore, lowest, highest);
+    // Calculations
+    // 1 gallon per 110 sq ft, rounded up
+    int totalGallons = static_cast<int>(ceil(totalSqFt / SQ_FT_PER_GALLON));
 
-    // Display results
-    cout << fixed << setprecision(2);
-    cout << "\nResults Summary:" << endl;
-    cout << "-------------------------------" << endl;
-    cout << "Highest Score Dropped: " << highest << endl;
-    cout << "Lowest Score Dropped:  " << lowest << endl;
-    cout << "Final Performer Score: " << finalScore << endl;
+    // 8 hours of labor per 110 sq ft
+    double totalHours = (totalSqFt / SQ_FT_PER_GALLON) * HOURS_PER_UNIT;
+
+    double paintCost = totalGallons * pricePerGallon;
+    double laborCost = totalHours * LABOR_RATE;
+
+    // Display the final estimate
+    displayEstimate(totalGallons, totalHours, paintCost, laborCost);
 
     return 0;
 }
 
 /**
- * Purpose: Prompts for a judge's score and validates it is between 0 and 10.
+ * Purpose: Prompts for and validates the number of rooms (min 1).
  * Preconditions: None.
- * Postconditions: Returns a validated double between 0.0 and 10.0.
+ * Postconditions: Returns an integer >= 1.
  */
-double getScore(int judgeNum) {
-    double score;
-    cout << "Enter score for Judge #" << judgeNum << " (0.0 - 10.0): ";
-    while (!(cin >> score) || score < 0.0 || score > 10.0) {
-        cout << "Invalid entry. Please enter a score between 0.0 and 10.0: ";
+int getNumRooms() {
+    int rooms;
+    cout << "Enter the number of rooms to be painted: ";
+    while (!(cin >> rooms) || rooms < 1) {
+        cout << "Error: Number of rooms must be at least 1. Try again: ";
         cin.clear();
         cin.ignore(1000, '\n');
     }
-    return score;
+    return rooms;
 }
 
 /**
- * Purpose: Determines if value1 is less than or equal to value2.
- * Preconditions: Both values represent validated scores.
- * Postconditions: Returns true if value1 <= value2.
+ * Purpose: Prompts for and validates paint price (min $10.00).
+ * Preconditions: None.
+ * Postconditions: Returns a double >= 10.0.
  */
-bool isLower(double value1, double value2) {
-    return value1 <= value2;
+double getPricePerGallon() {
+    double price;
+    cout << "Enter the price of paint per gallon: $";
+    while (!(cin >> price) || price < 10.0) {
+        cout << "Error: Price must be $10.00 or greater. Try again: $";
+        cin.clear();
+        cin.ignore(1000, '\n');
+    }
+    return price;
 }
 
 /**
- * Purpose: Determines if value1 is greater than or equal to value2.
- * Preconditions: Both values represent validated scores.
- * Postconditions: Returns true if value1 >= value2.
+ * Purpose: Prompts for and validates square footage for a specific room.
+ * Preconditions: roomNum is a positive integer.
+ * Postconditions: Returns a double >= 0.
  */
-bool isHigher(double value1, double value2) {
-    return value1 >= value2;
+double getSqFt(int roomNum) {
+    double sqFt;
+    cout << "Enter square feet of wall space for Room #" << roomNum << ": ";
+    while (!(cin >> sqFt) || sqFt < 0) {
+        cout << "Error: Square footage cannot be negative. Try again: ";
+        cin.clear();
+        cin.ignore(1000, '\n');
+    }
+    return sqFt;
 }
 
 /**
- * Purpose: Calculates average after removing min and max.
- * Preconditions: total includes all 5 scores; minScore and maxScore are valid.
- * Postconditions: Returns the average of the middle 3 scores.
+ * Purpose: Displays the detailed cost estimate.
+ * Preconditions: Calculations for costs, gallons, and hours are complete.
+ * Postconditions: Results printed to console with currency formatting.
  */
-double calcAverage(double total, double minScore, double maxScore) {
-    // Subtract the high and low, then divide by the remaining 3 judges
-    return (total - minScore - maxScore) / 3.0;
+void displayEstimate(int totalGallons, double totalHours, double paintCost, double laborCost) {
+    double totalCost = paintCost + laborCost;
+
+    cout << fixed << setprecision(2);
+    cout << "\n--- Paint Job Estimate ---" << endl;
+    cout << "Gallons of paint:   " << totalGallons << endl;
+    cout << "Hours of labor:     " << totalHours << endl;
+    cout << "Paint cost:        $" << setw(8) << paintCost << endl;
+    cout << "Labor charges:     $" << setw(8) << laborCost << endl;
+    cout << "--------------------------" << endl;
+    cout << "Total cost:        $" << setw(8) << totalCost << endl;
 }
